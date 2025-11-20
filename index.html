@@ -1,0 +1,961 @@
+<!-- Chosen Palette: Neon Hive (#000000, #1A1A1A, #FFD700, #FFA500) -->
+<!-- Application Structure Plan: Immersive single-page experience. 
+    Updated Sections: 
+    1. Architecture (Tri-Brain)
+    2. The Hive Debate (NEW: Multi-Agent Sim visualization from hiveReflection code)
+    3. Governance (Regime & Sentinel)
+    4. Profit Engine (HPE + NEW: Yield Flywheel)
+    5. Reliability (Anti-Ghost + NEW: Base L2 Optimization)
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Hive | Sentient Trading Organism</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Markdown parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --hive-gold: #FFD700;
+            --hive-orange: #FFA500;
+            --hive-glow: rgba(255, 215, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #E5E7EB;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Living Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111111 0%, #000000 100%);
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        /* Typography & Glows */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.3));
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFD700;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.6); }
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 3s infinite;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        /* Flow Lines */
+        .flow-line {
+            border-left: 2px dashed #FFD700;
+            opacity: 0.5;
+        }
+        @media (min-width: 768px) {
+            .flow-line-h {
+                border-top: 2px dashed #FFD700;
+                opacity: 0.5;
+            }
+        }
+
+        /* Tech Card Styles */
+        .tech-card {
+            transition: all 0.3s ease;
+        }
+        .tech-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 215, 0, 0.05);
+            border-color: rgba(255, 215, 0, 0.4);
+        }
+        
+        .bee-agent {
+            transition: all 0.3s ease;
+        }
+        .bee-agent:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #FFD700;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hive-gold': '#FFD700',
+                        'hive-orange': '#FFA500',
+                        'hive-dark': '#0a0a0a',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased selection:bg-hive-gold selection:text-black">
+
+    <!-- Background Animation Canvas -->
+    <div id="canvas-container">
+        <canvas id="swarmCanvas"></canvas>
+    </div>
+
+    <!-- Sticky Nav -->
+    <nav class="fixed top-0 z-50 w-full glass-panel border-b-0 rounded-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3 group cursor-pointer">
+                    <span class="text-3xl group-hover:scale-110 transition-transform duration-300">🐝</span>
+                    <span class="text-xl font-bold tracking-wider text-white group-hover:text-hive-gold transition-colors font-mono">QUANTUM_HIVE</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#debate" class="text-sm font-medium text-gray-400 hover:text-hive-gold transition-all hover:scale-105">HIVE DEBATE</a>
+                    <a href="#strategies" class="text-sm font-medium text-gray-400 hover:text-hive-gold transition-all hover:scale-105">STRATEGIES</a>
+                    <a href="#adaptive" class="text-sm font-medium text-gray-400 hover:text-hive-gold transition-all hover:scale-105">MATRIX</a>
+                    <a href="#hpe" class="text-sm font-medium text-gray-400 hover:text-hive-gold transition-all hover:scale-105">PROFIT ENGINE</a>
+                    <a href="#reliability" class="text-sm font-medium text-gray-400 hover:text-hive-gold transition-all hover:scale-105">RELIABILITY</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 max-w-7xl mx-auto p-4 md:p-8 pt-24 pb-32">
+
+        <!-- Hero Section -->
+        <header class="text-center my-20 md:my-32 relative">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-hive-gold/5 rounded-full blur-[100px] -z-10 animate-pulse"></div>
+            
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hive-gold/30 bg-hive-gold/5 text-hive-gold text-xs font-mono mb-6 backdrop-blur-sm animate-float">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                SYSTEM STATUS: HYPER-AUTONOMOUS
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-black text-white tracking-tighter mb-6">
+                THE APEX <br>
+                <span class="gradient-text text-glow">PREDATOR</span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto leading-relaxed font-light">
+                Static bots die. The <span class="text-hive-gold font-semibold">Quantum Hive</span> adapts. 
+                A living, breathing digital organism engineered to feed on market volatility.
+            </p>
+
+            <div class="mt-10 flex justify-center gap-4">
+                <button onclick="document.getElementById('debate').scrollIntoView()" class="px-8 py-3 bg-hive-gold text-black font-bold rounded-lg hover:bg-hive-orange transition-all shadow-[0_0_20px_rgba(255,215,0,0.4)] hover:scale-105">
+                    See The Hive Mind
+                </button>
+            </div>
+        </header>
+
+        <!-- Architecture Section -->
+        <section id="architecture" class="mb-24 scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-2">Tri-Brain Intelligence</h2>
+                <div class="h-1 w-24 bg-gradient-to-r from-transparent via-hive-gold to-transparent mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <!-- Brain 1 -->
+                <div class="glass-panel rounded-2xl p-8 text-center relative group transition-all duration-500 hover:-translate-y-2">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black border border-hive-gold/30 rounded-full p-3 text-4xl shadow-[0_0_15px_rgba(255,215,0,0.2)]">🧠</div>
+                    <h3 class="text-xl font-bold text-hive-gold mt-6 mb-3 font-mono">THE PROPHET</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        <span class="text-white font-semibold">LSTM Neural Network.</span> 
+                        Instead of lagging indicators, it hallucinates future price trajectories. Narrows focus to 15 candles in chaos; widens to 30 in calm.
+                    </p>
+                </div>
+                
+                <!-- Connectors (Desktop) -->
+                <div class="hidden md:block absolute top-1/2 left-1/3 w-1/6 h-[2px] bg-gradient-to-r from-hive-gold/0 via-hive-gold/50 to-hive-gold/0 -translate-y-1/2 z-0"></div>
+                <div class="hidden md:block absolute top-1/2 right-1/3 w-1/6 h-[2px] bg-gradient-to-r from-hive-gold/0 via-hive-gold/50 to-hive-gold/0 -translate-y-1/2 z-0"></div>
+
+                <!-- Brain 2 -->
+                <div class="glass-panel rounded-2xl p-8 text-center relative group transition-all duration-500 hover:-translate-y-2 md:mt-12">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black border border-hive-gold/30 rounded-full p-3 text-4xl shadow-[0_0_15px_rgba(255,215,0,0.2)]">🕹️</div>
+                    <h3 class="text-xl font-bold text-hive-gold mt-6 mb-3 font-mono">THE STRATEGIST</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        <span class="text-white font-semibold">PPO Reinforcement Learning.</span> 
+                        Plays the market like a video game. Rewarded for skill (Sharpe Ratio), penalized for luck. Uses a 27-dimensional state space.
+                    </p>
+                </div>
+
+                <!-- Brain 3 -->
+                <div class="glass-panel rounded-2xl p-8 text-center relative group transition-all duration-500 hover:-translate-y-2">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black border border-hive-gold/30 rounded-full p-3 text-4xl shadow-[0_0_15px_rgba(255,215,0,0.2)]">🧬</div>
+                    <h3 class="text-xl font-bold text-hive-gold mt-6 mb-3 font-mono">THE EVOLVER</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        <span class="text-white font-semibold">Genetic Algorithms.</span> 
+                        The kill-switch for stagnation. Maintains 20 strategy variants. Winners breed; losers are culled. Constant adaptation.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW SECTION: The Hive Debate (Virtual Bees) -->
+        <section id="debate" class="mb-24 scroll-mt-24">
+            <div class="glass-panel rounded-2xl p-8 border border-hive-gold/20 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-hive-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 relative z-10">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                            <span>🗣️</span> The Hive Debate
+                        </h2>
+                        <p class="text-gray-400 mt-2 text-sm max-w-2xl">
+                            Before every trade, the bot spawns <strong class="text-hive-gold">7 Virtual Agents</strong> (Virtual Bees) that run parallel simulations (`backtestLearningTrade`). They debate the best course of action based on their unique personalities.
+                        </p>
+                    </div>
+                    <div class="mt-4 md:mt-0 text-right">
+                        <div class="text-xs text-gray-500 font-mono">ACTIVE AGENTS</div>
+                        <div class="text-2xl font-black text-hive-gold font-mono">7/7 ONLINE</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <!-- Agent 1 -->
+                    <div class="bg-black/40 border border-gray-700 rounded-lg p-3 bee-agent">
+                        <div class="text-xs text-gray-500 font-mono mb-1">AGENT 01</div>
+                        <div class="font-bold text-red-400 text-sm">AGGRESSIVE</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Size x1.5 | Thresh x0.8</div>
+                    </div>
+                    <!-- Agent 2 -->
+                    <div class="bg-black/40 border border-gray-700 rounded-lg p-3 bee-agent">
+                        <div class="text-xs text-gray-500 font-mono mb-1">AGENT 02</div>
+                        <div class="font-bold text-blue-400 text-sm">CONSERVATIVE</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Size x0.5 | Thresh x1.2</div>
+                    </div>
+                    <!-- Agent 3 -->
+                    <div class="bg-black/40 border border-gray-700 rounded-lg p-3 bee-agent">
+                        <div class="text-xs text-gray-500 font-mono mb-1">AGENT 03</div>
+                        <div class="font-bold text-purple-400 text-sm">WILDCARD</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Random Mutation</div>
+                    </div>
+                    <!-- Agent 4 -->
+                    <div class="bg-black/40 border border-gray-700 rounded-lg p-3 bee-agent">
+                        <div class="text-xs text-gray-500 font-mono mb-1">AGENT 04</div>
+                        <div class="font-bold text-green-400 text-sm">VOLATILITY</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Scales w/ ATR</div>
+                    </div>
+                </div>
+
+                <div class="bg-black/60 rounded-lg p-4 border-l-4 border-hive-gold font-mono text-xs text-gray-300">
+                    <span class="text-hive-gold font-bold">> CONSENSUS PROTOCOL:</span> The agents vote. If specific consensus is reached (e.g., Aggressive + Volatility agree), the Master Strategy overrides the default logic. 
+                    <br><span class="text-gray-500">> Result: Dynamic adaptation to micro-market structure.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategy Nexus Section (Detailed Logic) -->
+        <section id="strategies" class="mb-24 scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-2">Strategy Nexus</h2>
+                <p class="text-gray-400">The Hive doesn't guess. It executes one of three distinct algorithmic modes based on market texture.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Strategy 1: Trend Following -->
+                <div class="glass-panel rounded-xl p-6 tech-card border-t-4 border-t-green-500">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">MODE: TREND_SURF</h3>
+                        <span class="text-2xl">🌊</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 min-h-[40px]">Deploys when ADX > 25. Capitalizes on established momentum.</p>
+                    <div class="space-y-2 font-mono text-xs text-green-300 bg-black/40 p-3 rounded-lg border border-green-500/20">
+                        <div class="flex justify-between"><span>TRIGGER:</span> <span class="text-white">EMA_12 > EMA_26</span></div>
+                        <div class="flex justify-between"><span>CONFIRM:</span> <span class="text-white">MACD_HIST > 0</span></div>
+                        <div class="flex justify-between"><span>GUARD:</span> <span class="text-white">ETH_MOMENTUM > 0.01</span></div>
+                    </div>
+                </div>
+
+                <!-- Strategy 2: Breakout -->
+                <div class="glass-panel rounded-xl p-6 tech-card border-t-4 border-t-hive-gold">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">MODE: BREAKOUT</h3>
+                        <span class="text-2xl">💥</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 min-h-[40px]">Deploys in High Volatility (>0.02). Catches explosive moves from consolidation.</p>
+                    <div class="space-y-2 font-mono text-xs text-hive-gold bg-black/40 p-3 rounded-lg border border-hive-gold/20">
+                        <div class="flex justify-between"><span>TRIGGER:</span> <span class="text-white">Price > Donchian_High</span></div>
+                        <div class="flex justify-between"><span>CONFIRM:</span> <span class="text-white">Volume > Avg * 1.5</span></div>
+                        <div class="flex justify-between"><span>GUARD:</span> <span class="text-white">Liquidity > 100k</span></div>
+                    </div>
+                </div>
+
+                <!-- Strategy 3: Mean Reversion -->
+                <div class="glass-panel rounded-xl p-6 tech-card border-t-4 border-t-blue-500">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">MODE: REVERSION</h3>
+                        <span class="text-2xl">🔄</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 min-h-[40px]">Deploys in Ranging Markets (ADX < 20). Scalps bounces at the edges.</p>
+                    <div class="space-y-2 font-mono text-xs text-blue-300 bg-black/40 p-3 rounded-lg border border-blue-500/20">
+                        <div class="flex justify-between"><span>TRIGGER:</span> <span class="text-white">RSI < 30 (Oversold)</span></div>
+                        <div class="flex justify-between"><span>CONFIRM:</span> <span class="text-white">Price < Bollinger_Low</span></div>
+                        <div class="flex justify-between"><span>GUARD:</span> <span class="text-white">No "God Candle" Down</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Adaptive Matrix Section (How it thinks) -->
+        <section id="adaptive" class="mb-24 scroll-mt-24">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                
+                <!-- Logic Table -->
+                <div class="glass-panel rounded-xl p-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-3xl font-bold text-white">Adaptive Parameter Matrix</h2>
+                        <div class="bg-purple-500/20 text-purple-300 text-xs px-2 py-1 rounded border border-purple-500/40 font-mono">SELF-EVOLVING</div>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm">The bot mutates its own settings based on real-time environmental feedback.</p>
+                    
+                    <div class="overflow-hidden rounded-lg border border-gray-700">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-800 text-gray-400 uppercase font-mono text-xs">
+                                <tr>
+                                    <th class="px-4 py-3">Market Condition</th>
+                                    <th class="px-4 py-3">The Hive's Reaction</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800 text-gray-300">
+                                <tr class="hover:bg-gray-800/50 transition-colors">
+                                    <td class="px-4 py-3 font-medium text-hive-gold">Volatility > 2%</td>
+                                    <td class="px-4 py-3 font-mono text-xs">
+                                        <span class="text-green-400">BUY_THRESH -10%</span> (Aggressive)<br>
+                                        <span class="text-red-400">STOP_LOSS +50%</span> (Avoid Whipsaw)
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-800/50 transition-colors">
+                                    <td class="px-4 py-3 font-medium text-blue-400">Sentiment < 0.3 (Fear)</td>
+                                    <td class="px-4 py-3 font-mono text-xs">
+                                        <span class="text-hive-gold">ACCUMULATE MODE</span><br>
+                                        Lower Buy Thresholds by 15%
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-800/50 transition-colors">
+                                    <td class="px-4 py-3 font-medium text-red-400">Win Rate < 50%</td>
+                                    <td class="px-4 py-3 font-mono text-xs">
+                                        <span class="text-white font-bold">MUTATION EVENT</span><br>
+                                        Randomize Indicators to find new edge.
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-800/50 transition-colors">
+                                    <td class="px-4 py-3 font-medium text-purple-400">Start of Life</td>
+                                    <td class="px-4 py-3 font-mono text-xs">
+                                        <span class="text-blue-300">LEARNING PHASE</span><br>
+                                        Execute `MIN_LEARNING_TRADES` small probes.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sentient Governor (Regime) -->
+                <div class="glass-panel rounded-xl p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-white">Regime Governor</h3>
+                        <span class="px-2 py-1 rounded bg-hive-gold/10 border border-hive-gold/30 text-hive-gold text-xs font-mono">STATE MACHINE</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="regimeChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- ✨ Social Sentience Simulator -->
+                <div class="glass-panel rounded-2xl p-8 md:col-span-2 border-t-4 border-t-hive-gold relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-hive-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 relative z-10">
+                        <div>
+                            <h2 class="text-2xl font-bold text-hive-gold flex items-center gap-2">
+                                <span>🔮</span> Social Sentience Simulator
+                            </h2>
+                            <p class="text-gray-400 mt-1 text-sm">Analyze market "buzz" to predict Hive behavior.</p>
+                        </div>
+                        <div class="bg-black/50 px-3 py-1 rounded border border-gray-700 text-xs text-gray-400 font-mono">
+                             POWERED BY GEMINI API
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                        <div class="space-y-4">
+                            <textarea id="sentimentInput" rows="3" class="w-full bg-black/50 border border-gray-700 rounded-xl p-4 text-white focus:border-hive-gold focus:ring-1 focus:ring-hive-gold outline-none transition-all font-mono text-sm placeholder-gray-600" placeholder="Enter a crypto headline (e.g. 'Exchange hacked' or 'ETF Approved')..."></textarea>
+                            <button onclick="analyzeSentiment()" id="sentimentBtn" class="w-full bg-white text-black hover:bg-hive-gold font-bold py-3 px-6 rounded-xl transition-colors flex justify-center items-center gap-2 shadow-lg">
+                                <span>RUN SIMULATION</span>
+                                <span id="sentimentLoader" class="hidden animate-spin">↻</span>
+                            </button>
+                        </div>
+
+                        <div id="sentimentResult" class="bg-black/50 rounded-xl p-6 border border-gray-800 flex flex-col justify-center items-center text-center min-h-[180px]">
+                            <div id="sentimentPlaceholder" class="text-gray-600">
+                                <div class="text-4xl mb-2 opacity-30">📶</div>
+                                <span class="font-mono text-xs tracking-widest">AWAITING INPUT SIGNAL</span>
+                            </div>
+                            <div id="sentimentContent" class="hidden w-full">
+                                <div class="flex justify-between items-end mb-4 border-b border-gray-800 pb-3">
+                                    <span class="text-gray-400 text-xs uppercase font-mono">Fear/Greed Score</span>
+                                    <span id="scoreValue" class="text-3xl font-black text-hive-gold font-mono">0.0</span>
+                                </div>
+                                <div class="mb-4">
+                                    <span class="block text-gray-500 text-[10px] uppercase tracking-widest mb-1">Predicted Protocol</span>
+                                    <span id="regimeValue" class="text-4xl font-black text-white tracking-wider drop-shadow-lg">NEUTRAL</span>
+                                </div>
+                                <p id="regimeReason" class="text-xs text-gray-300 bg-white/5 p-3 rounded border border-white/10 italic font-mono">
+                                    "Waiting for input..."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Profit Engine Section -->
+        <section id="hpe" class="mb-24 scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-2">Hive Profit Engine</h2>
+                <p class="text-gray-400">Dynamic exit protocols for maximum extraction.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Protocol 1 -->
+                <div class="glass-panel rounded-2xl p-6 md:col-span-2">
+                    <h3 class="text-lg font-bold text-hive-gold mb-4 font-mono">01 // DYNAMIC TRAILING STOPS</h3>
+                    <div class="chart-container h-64">
+                        <canvas id="stopLossChart"></canvas>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-4">
+                        Static stops get hunted. The Hive's stop (Yellow) breathes with ATR volatility, avoiding whipsaws while locking in trends.
+                    </p>
+                </div>
+                
+                <!-- Protocol 2 (Smart Ladder) -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-blue-400 mb-4 font-mono">02 // SMART LADDER</h3>
+                    <p class="text-xs text-gray-400 mb-4">Calculated at entry to secure wins while leaving potential open.</p>
+                    
+                    <div class="flex-1 flex flex-col justify-center gap-3">
+                        <div class="bg-green-900/20 border border-green-500/30 p-3 rounded flex justify-between items-center">
+                            <span class="text-green-400 font-bold text-sm">TARGET 1</span>
+                            <div class="text-right">
+                                <div class="text-white font-mono text-xs">SELL 30%</div>
+                                <div class="text-[10px] text-gray-500">Secure Fees</div>
+                            </div>
+                        </div>
+                        <div class="flow-line h-4 ml-6 border-l border-gray-700"></div>
+                        <div class="bg-blue-900/20 border border-blue-500/30 p-3 rounded flex justify-between items-center">
+                            <span class="text-blue-400 font-bold text-sm">TARGET 2</span>
+                            <div class="text-right">
+                                <div class="text-white font-mono text-xs">SELL 50%</div>
+                                <div class="text-[10px] text-gray-500">Take Profit</div>
+                            </div>
+                        </div>
+                        <div class="flow-line h-4 ml-6 border-l border-gray-700"></div>
+                        <div class="bg-hive-gold/10 border border-hive-gold/30 p-3 rounded flex justify-between items-center">
+                            <span class="text-hive-gold font-bold text-sm">MOONBAG</span>
+                            <div class="text-right">
+                                <div class="text-white font-mono text-xs">HOLD 20%</div>
+                                <div class="text-[10px] text-gray-500">Ride Trend</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Protocol 3: Yield Flywheel (NEW) -->
+                <div class="glass-panel rounded-2xl p-6 md:col-span-3 border-t-4 border-t-purple-500 flex flex-col md:flex-row gap-6 items-center justify-between">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-purple-400 mb-2 font-mono">03 // THE YIELD FLYWHEEL</h3>
+                        <p class="text-sm text-gray-400">
+                            Idle capital kills APY. The Hive checks <span class="text-white font-bold">Pendle Yields</span> on Base L2. If a trade is not active, it bridges capital to yield-bearing assets to compound returns while waiting for the next signal.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 text-center">
+                         <div class="bg-purple-900/20 p-3 rounded border border-purple-500/30">
+                            <div class="text-[10px] text-purple-300 uppercase">Active</div>
+                            <div class="font-bold text-white">TRADING</div>
+                        </div>
+                         <div class="text-2xl text-gray-600">⇄</div>
+                         <div class="bg-purple-900/20 p-3 rounded border border-purple-500/30">
+                            <div class="text-[10px] text-purple-300 uppercase">Idle</div>
+                            <div class="font-bold text-white">FARMING</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reliability -->
+        <section id="reliability" class="mb-32 scroll-mt-24">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                
+                <!-- Anti-Ghost -->
+                <div class="glass-panel rounded-2xl p-8 border border-hive-gold/20">
+                     <h2 class="text-2xl font-bold text-white mb-6">Anti-Ghost Protocol</h2>
+                        <p class="text-gray-400 mb-6 text-xs leading-relaxed">
+                            The #1 killer of bots is desynchronization. The Hive performs an <strong class="text-hive-gold">Atomic Reconciliation</strong> before every single trade.
+                        </p>
+                        
+                        <ul class="space-y-4 font-mono text-xs">
+                            <li class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center text-xs font-bold">1</span>
+                                <span class="text-gray-300">Query internal memory state.</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center text-xs font-bold">2</span>
+                                <span class="text-gray-300">Query blockchain truth (RPC).</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-hive-gold/20 text-hive-gold flex items-center justify-center text-xs font-bold">3</span>
+                                <span class="text-gray-300">If mismatch > 0, force <strong class="text-white">Hardware Reset</strong>.</span>
+                            </li>
+                        </ul>
+                </div>
+
+                <!-- Base L2 Optimization (NEW) -->
+                <div class="glass-panel rounded-2xl p-8 border border-blue-500/20 bg-blue-900/5">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-2xl font-bold text-blue-400">Base L2 Native</h2>
+                        <span class="text-3xl">🔵</span>
+                    </div>
+                    <p class="text-gray-400 mb-4 text-sm">
+                        Generic bots fail on L2s due to gas volatility. The Quantum Hive code is specifically tuned for the Base network.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-black/40 p-3 rounded border border-blue-500/20">
+                            <h4 class="text-xs font-bold text-blue-300 mb-1">ADAPTIVE GAS ESTIMATOR</h4>
+                            <p class="text-[10px] text-gray-500">Calculates `maxFeePerGas` dynamically based on network congestion to ensure 99.9% transaction success without overpaying.</p>
+                        </div>
+                        <div class="bg-black/40 p-3 rounded border border-blue-500/20">
+                            <h4 class="text-xs font-bold text-blue-300 mb-1">MICRO-TRADE SUPPORT</h4>
+                            <p class="text-[10px] text-gray-500">Optimized to execute profitable trades as small as $2.50, allowing for hyper-granular DCA (Dollar Cost Averaging).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Chat Widget -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <div id="chatWindow" class="hidden bg-[#0f0f0f] rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.8)] w-80 md:w-96 flex flex-col border border-gray-800 mb-4 overflow-hidden transition-all duration-300 transform origin-bottom-right scale-90 opacity-0">
+            <div class="bg-black/80 backdrop-blur p-4 flex justify-between items-center border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <h3 class="text-white font-bold font-mono text-sm">THE_HIVE_MIND</h3>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-500 hover:text-white">✕</button>
+            </div>
+            
+            <div id="chatMessages" class="flex-1 bg-[#0a0a0a] p-4 h-80 overflow-y-auto space-y-4 custom-scrollbar">
+                <div class="flex justify-start">
+                    <div class="bg-gray-900 border border-gray-800 text-gray-300 rounded-2xl rounded-tl-none px-4 py-3 max-w-[90%] text-xs leading-relaxed">
+                        I am the Hive Mind. I oversee evolution and execution. Ask me about my strategies or reliability protocols.
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 bg-black border-t border-gray-800">
+                <div class="flex gap-2">
+                    <input type="text" id="chatInput" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:border-hive-gold outline-none font-mono" placeholder="Input query..." onkeypress="handleChatKey(event)">
+                    <button onclick="sendMessage()" class="bg-white hover:bg-hive-gold text-black rounded-lg px-3 py-2 text-xs font-bold transition-colors">></button>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="toggleChat()" id="chatToggleBtn" class="bg-hive-gold hover:bg-white text-black rounded-full p-4 shadow-[0_0_20px_rgba(255,215,0,0.4)] hover:scale-110 transition-all duration-200 flex items-center justify-center group">
+            <span class="text-2xl">💬</span>
+        </button>
+    </div>
+
+    <!-- Particle System Script -->
+    <script>
+        const canvas = document.getElementById('swarmCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+                this.color = Math.random() > 0.9 ? '#FFD700' : '#333'; // 10% Gold, 90% Gray
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = window.innerWidth < 768 ? 50 : 100;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw connections
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.05)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                
+                for (let j = i; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+
+        resize();
+        initParticles();
+        animateParticles();
+    </script>
+
+    <!-- App Logic -->
+    <script>
+        // Config
+        const apiKey = ""; AIzaSyA9w-K1fN6jDvxt9U24sC-2zd5O6A3IRls
+        
+        // Chart Styling
+        Chart.defaults.color = '#666';
+        Chart.defaults.borderColor = '#222';
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+
+        // Chat Logic
+        const chatWindow = document.getElementById('chatWindow');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        let isChatOpen = false;
+
+        function toggleChat() {
+            isChatOpen = !isChatOpen;
+            if (isChatOpen) {
+                chatWindow.classList.remove('hidden');
+                setTimeout(() => {
+                    chatWindow.classList.remove('scale-90', 'opacity-0');
+                    chatWindow.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                chatWindow.classList.remove('scale-100', 'opacity-100');
+                chatWindow.classList.add('scale-90', 'opacity-0');
+                setTimeout(() => {
+                    chatWindow.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function handleChatKey(e) { if (e.key === 'Enter') sendMessage(); }
+
+        async function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            chatInput.value = '';
+            const loadingId = addLoadingMessage();
+            try {
+                const response = await callGeminiChat(text);
+                removeMessage(loadingId);
+                addMessage(response, 'bot');
+            } catch (error) {
+                removeMessage(loadingId);
+                addMessage("Connection severed.", 'bot');
+            }
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} chat-enter`;
+            const bubble = document.createElement('div');
+            bubble.className = sender === 'user' 
+                ? 'bg-hive-gold text-black rounded-2xl rounded-tr-none px-4 py-2 max-w-[85%] text-xs font-medium shadow-lg'
+                : 'bg-gray-900 border border-gray-800 text-gray-300 rounded-2xl rounded-tl-none px-4 py-2 max-w-[85%] text-xs shadow-sm markdown-body';
+            if (sender === 'bot') bubble.innerHTML = marked.parse(text);
+            else bubble.textContent = text;
+            div.appendChild(bubble);
+            chatMessages.appendChild(div);
+            requestAnimationFrame(() => div.classList.add('chat-enter-active'));
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addLoadingMessage() {
+            const id = 'loading-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex justify-start chat-enter chat-enter-active';
+            div.innerHTML = `<div class="bg-gray-900 border border-gray-800 text-gray-500 rounded-2xl rounded-tl-none px-4 py-3 max-w-[85%] text-xs flex gap-1"><span class="w-1 h-1 bg-hive-gold rounded-full typing-dot"></span><span class="w-1 h-1 bg-hive-gold rounded-full typing-dot"></span><span class="w-1 h-1 bg-hive-gold rounded-full typing-dot"></span></div>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        async function callGeminiChat(userQuery) {
+            const systemPrompt = `You are "The Hive Mind" of the Quantum Hive bot. Persona: Cold, efficient, biological/technological hybrid. Refer to yourself as "We". Keep answers under 50 words. Tech: PPO, LSTM, Genetic Algo. Explain things in terms of the code logic (Trend, Breakout, Reversion).`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                })
+            });
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        async function analyzeSentiment() {
+            const input = document.getElementById('sentimentInput').value;
+            if (!input.trim()) return;
+            const btn = document.getElementById('sentimentBtn');
+            const loader = document.getElementById('sentimentLoader');
+            const content = document.getElementById('sentimentContent');
+            const placeholder = document.getElementById('sentimentPlaceholder');
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            loader.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            content.classList.add('hidden');
+
+            try {
+                const prompt = `Analyze crypto headline: "${input}". Return JSON: { "sentiment_score": 0.0-1.0, "regime_mode": "DEFENSIVE"|"NEUTRAL"|"AGGRESSIVE"|"LEGENDARY", "reasoning": "short explanation" }`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const data = await response.json();
+                const result = JSON.parse(data.candidates[0].content.parts[0].text);
+                
+                document.getElementById('scoreValue').textContent = result.sentiment_score.toFixed(2);
+                const regimeEl = document.getElementById('regimeValue');
+                regimeEl.textContent = result.regime_mode;
+                
+                if (result.regime_mode === 'DEFENSIVE') regimeEl.className = 'text-4xl font-black text-red-500 tracking-wider drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]';
+                else if (result.regime_mode === 'NEUTRAL') regimeEl.className = 'text-4xl font-black text-yellow-500 tracking-wider drop-shadow-[0_0_15px_rgba(234,179,8,0.5)]';
+                else if (result.regime_mode === 'AGGRESSIVE') regimeEl.className = 'text-4xl font-black text-green-400 tracking-wider drop-shadow-[0_0_15px_rgba(74,222,128,0.5)]';
+                else regimeEl.className = 'text-4xl font-black text-hive-gold tracking-wider animate-pulse drop-shadow-[0_0_20px_rgba(255,215,0,0.8)]';
+
+                document.getElementById('regimeReason').textContent = `// ${result.reasoning}`;
+                content.classList.remove('hidden');
+            } catch (e) {
+                console.error(e);
+                placeholder.innerHTML = "Analysis Failed";
+                placeholder.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+                loader.classList.add('hidden');
+            }
+        }
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', () => {
+            const tooltipCommon = {
+                backgroundColor: '#111',
+                titleColor: '#FFD700',
+                bodyColor: '#CCC',
+                borderColor: '#333',
+                borderWidth: 1,
+                titleFont: { family: "'JetBrains Mono', monospace" }
+            };
+
+            // Regime Chart
+            const regimeCtx = document.getElementById('regimeChart').getContext('2d');
+            new Chart(regimeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['LEGENDARY', 'AGGRESSIVE', 'NEUTRAL', 'DEFENSIVE'],
+                    datasets: [{
+                        label: 'Aggression',
+                        data: [4, 3, 2, 1],
+                        backgroundColor: ['#FFD700', '#FFA500', '#666', '#333'],
+                        borderRadius: 2
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { display: false, grid: { display: false } },
+                        x: { grid: { display: false }, ticks: { color: '#666', font: { size: 10, family: "'JetBrains Mono'" } } }
+                    },
+                    plugins: { legend: { display: false }, tooltip: tooltipCommon }
+                }
+            });
+
+            // Stop Loss Chart
+            const stopCtx = document.getElementById('stopLossChart').getContext('2d');
+            new Chart(stopCtx, {
+                type: 'line',
+                data: {
+                    labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    datasets: [
+                        {
+                            label: 'Price',
+                            data: [10, 12, 11.5, 13, 15, 14, 16],
+                            borderColor: '#333',
+                            backgroundColor: 'rgba(255,255,255,0.02)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Dynamic Stop',
+                            data: [9, 10.8, 10.8, 11.7, 13.5, 13.5, 14.4],
+                            borderColor: '#FFD700',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            pointBackgroundColor: '#000',
+                            pointBorderColor: '#FFD700'
+                        },
+                        {
+                            label: 'Static Stop',
+                            data: [9.5, 9.5, 9.5, 9.5, 9.5, 9.5, 9.5],
+                            borderColor: '#EF4444',
+                            borderDash: [5, 5],
+                            borderWidth: 1,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { display: false },
+                        x: { display: false }
+                    },
+                    plugins: { legend: { display: false }, tooltip: tooltipCommon }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
